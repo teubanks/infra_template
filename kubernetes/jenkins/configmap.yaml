@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-config
+  namespace: jenkins
+  labels:
+    app: jenkins
+    managed-by: terraform
+data:
+  JENKINS_OPTS: "--httpPort=8080 --prefix=/jenkins"
+  JAVA_OPTS: "-Xmx2048m -Xms1024m -Djenkins.install.runSetupWizard=false"
+

@@ -1,0 +1,54 @@
+# Jenkins Plugins
+# Latest versions as of 2024
+
+# Core plugins
+configuration-as-code:latest
+configuration-as-code-groovy:latest
+workflow-aggregator:latest
+pipeline-stage-view:latest
+
+# Kubernetes plugin for dynamic agents
+kubernetes:latest
+kubernetes-cli:latest
+
+# Git plugins
+git:latest
+git-client:latest
+github:latest
+github-branch-source:latest
+
+# Build and deployment
+docker-workflow:latest
+docker-plugin:latest
+docker-build-step:latest
+
+# Credentials management
+credentials-binding:latest
+credentials:latest
+plain-credentials:latest
+
+# Pipeline utilities
+pipeline-utility-steps:latest
+pipeline-graph-analysis:latest
+pipeline-stage-step:latest
+pipeline-input-step:latest
+pipeline-milestone-step:latest
+
+# Notifications (optional)
+mailer:latest
+slack:latest
+
+# UI improvements
+blueocean:latest
+blueocean-pipeline-editor:latest
+
+# Security
+matrix-auth:latest
+role-strategy:latest
+
+# Utilities
+timestamper:latest
+ansicolor:latest
+build-timeout:latest
+warnings-ng:latest
+

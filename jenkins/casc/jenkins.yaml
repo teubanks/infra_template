@@ -1,0 +1,141 @@
+jenkins:
+  systemMessage: "Cloud-Agnostic Infrastructure Template - Jenkins CI/CD"
+  numExecutors: 0  # Use Kubernetes agents only
+  mode: NORMAL
+
+  clouds:
+    - kubernetes:
+        name: "kubernetes"
+        serverUrl: ""
+        namespace: "jenkins"
+        jenkinsUrl: "http://jenkins:8080"
+        jenkinsTunnel: "jenkins-agent:50000"
+        containerCap: 10
+        maxRequestsPerHost: 32
+        retentionTimeout: 5
+        connectTimeout: 10
+        readTimeout: 10
+        templates:
+          - name: "jenkins-agent"
+            label: "jenkins-agent"
+            nodeUsageMode: NORMAL
+            containers:
+              - name: "jnlp"
+                image: "jenkins/inbound-agent:latest-jdk21"
+                alwaysPullImage: true
+                workingDir: "/home/jenkins/agent"
+                command: ""
+                args: ""
+                ttyEnabled: true
+                resourceRequestCpu: "500m"
+                resourceRequestMemory: "512Mi"
+                resourceLimitCpu: "2000m"
+                resourceLimitMemory: "2Gi"
+            yaml: |
+              spec:
+                serviceAccountName: jenkins
+            volumes:
+              - hostPathVolume:
+                  hostPath: /var/run/docker.sock
+                  mountPath: /var/run/docker.sock
+              - emptyDirVolume:
+                  mountPath: /tmp
+                  memory: false
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: false
+
+  remotingSecurity:
+    enabled: true
+
+  disableRememberMe: false
+
+  nodes:
+    - permanent:
+        name: "built-in"
+        numExecutors: 0
+        mode: NORMAL
+        launcher:
+          jnlp:
+            workDirSettings:
+              disabled: false
+              workDirPath: ""
+              internalDir: "remoting"
+              failIfWorkDirIsMissing: false
+            webSocket: true
+            tunnel: "jenkins-agent:50000"
+            credentialsId: ""
+            instanceCap: 2147483647
+
+unclassified:
+  location:
+    adminAddress: "admin@example.com"
+    url: "http://jenkins:8080/jenkins"
+
+  timestamper:
+    allPipelines: true
+    elapsedTimeFormat: "'<b>'HH:mm:ss.S'</b> '"
+    systemTimeFormat: "'<b>'HH:mm:ss'</b> '"
+
+  buildStepOperation:
+    enabled: true
+
+  gitHubPluginConfig:
+    hookUrl: ""
+
+  pipelineStageView:
+    numberOfPipelines: 25
+
+  pipelineGraphDescription:
+    enabled: true
+
+jobs:
+  - script: |
+      pipelineJob('build') {
+        definition {
+          cps {
+            script(readFileFromWorkspace('jenkins/pipelines/build.groovy'))
+            sandbox(false)
+          }
+        }
+      }
+
+      pipelineJob('deploy') {
+        definition {
+          cps {
+            script(readFileFromWorkspace('jenkins/pipelines/deploy.groovy'))
+            sandbox(false)
+          }
+        }
+      }
+
+      pipelineJob('db-copy') {
+        definition {
+          cps {
+            script(readFileFromWorkspace('jenkins/pipelines/db-copy.groovy'))
+            sandbox(false)
+          }
+        }
+      }
+
+      pipelineJob('env-reset') {
+        definition {
+          cps {
+            script(readFileFromWorkspace('jenkins/pipelines/env-reset.groovy'))
+            sandbox(false)
+          }
+        }
+      }
+

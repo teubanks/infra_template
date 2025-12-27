@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-casc-config
+  namespace: jenkins
+  labels:
+    app: jenkins
+    managed-by: terraform
+data:
+  jenkins.yaml: |
+    jenkins:
+      systemMessage: "Cloud-Agnostic Infrastructure Template - Jenkins CI/CD"
+      numExecutors: 0
+      mode: NORMAL
+
+      clouds:
+        - kubernetes:
+            name: "kubernetes"
+            serverUrl: ""
+            namespace: "jenkins"
+            jenkinsUrl: "http://jenkins:8080"
+            jenkinsTunnel: "jenkins-agent:50000"
+            containerCap: 10
+            maxRequestsPerHost: 32
+            retentionTimeout: 5
+            connectTimeout: 10
+            readTimeout: 10
+            templates:
+              - name: "jenkins-agent"
+                label: "jenkins-agent"
+                nodeUsageMode: NORMAL
+                containers:
+                  - name: "jnlp"
+                    image: "jenkins/inbound-agent:latest-jdk21"
+                    alwaysPullImage: true
+                    workingDir: "/home/jenkins/agent"
+                    command: ""
+                    args: ""
+                    ttyEnabled: true
+                    resourceRequestCpu: "500m"
+                    resourceRequestMemory: "512Mi"
+                    resourceLimitCpu: "2000m"
+                    resourceLimitMemory: "2Gi"
+                yaml: |
+                  spec:
+                    serviceAccountName: jenkins
+                volumes:
+                  - hostPathVolume:
+                      hostPath: /var/run/docker.sock
+                      mountPath: /var/run/docker.sock
+                  - emptyDirVolume:
+                      mountPath: /tmp
+                      memory: false
+
+      securityRealm:
+        local:
+          allowsSignup: false
+          users:
+            - id: "admin"
+              password: "${JENKINS_ADMIN_PASSWORD}"
+
+      authorizationStrategy:
+        loggedInUsersCanDoAnything:
+          allowAnonymousRead: false
+
+      crumbIssuer:
+        standard:
+          excludeClientIPFromCrumb: false
+
+      remotingSecurity:
+        enabled: true
+
+      disableRememberMe: false
+
+    unclassified:
+      location:
+        adminAddress: "admin@example.com"
+        url: "http://jenkins:8080/jenkins"
+
+      timestamper:
+        allPipelines: true
+        elapsedTimeFormat: "'<b>'HH:mm:ss.S'</b> '"
+        systemTimeFormat: "'<b>'HH:mm:ss'</b> '"
+
+      buildStepOperation:
+        enabled: true
+
+      pipelineStageView:
+        numberOfPipelines: 25
+
+      pipelineGraphDescription:
+        enabled: true
+
